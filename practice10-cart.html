@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 650;
+        }
+
+        .no-cart-item {
+            display: flex;
+            flex-flow: column;
+            align-items: center;
+        }
+
+        .no-cart-item img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .no-cart-item p {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .no-cart-item button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: rgb(255, 200, 99);
+            box-shadow: 2px 2px 2px rgba(208, 205, 205, 0.533);
+        }
+
+        .products {
+            display: flex;
+            flex-flow: column;
+            row-gap: 15px;
+            column-gap: 20px;
+            padding: 0 20px;
+        }
+
+        .product-wrapper {
+            position: relative;
+            display: flex;
+            background-color: #eeeeee;
+            box-shadow: 4px 4px 3px rgba(95, 94, 94, 0.403);
+            border-radius: 10px;
+        }
+
+        .top {
+            position: relative;
+            background-color: #eeeeee;
+            background: linear-gradient(rgb(194, 234, 249), rgb(234, 249, 254));
+            padding: 20px 10px;
+            border-radius: inherit;
+        }
+
+        .top img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .top .review {
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 5px 10px;
+            padding: 5px 10px;
+            border: 1px solid orange;
+            box-shadow: 2px 2px 2px rgba(188, 184, 184, 0.649);
+            background-color: rgba(0, 0, 0, 0.332);
+            border-radius: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+
+        .header .quantity {
+            color: rgb(82, 82, 82);
+        }
+
+        .header span {
+            font-size: 16px;
+            font-weight: bold;
+            color: black;
+        }
+
+        .bottom {
+            padding: 0 10px;
+        }
+
+        .product-and-checkout {
+            padding: 20px 0;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .checkout-wrapper {
+            display: flex;
+            flex-flow: column;
+            gap: 10px;
+            background-color: rgb(212, 211, 211);
+            padding: 10px 20px;
+            box-shadow: 4px 4px 3px rgba(95, 94, 94, 0.403);
+            border-radius: 10px;
+            overflow: hidden;
+            max-height: 50%;
+        }
+
+        .checkout-wrapper .table {
+            padding: 10px;
+            display: flex;
+            flex-flow: column;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .checkout-wrapper .table div {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-wrapper .action {
+            margin: 0 auto;
+        }
+
+        .checkout-wrapper button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            background-color: rgb(52, 52, 52);
+            color: white;
+            margin: auto;
+        }
+
+        .right {
+            padding: 0 10px;
+        }
+
+        .category {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .remove-item {
+            border: none;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            padding: 5px;
+            border-radius: 100%;
+            background-color: rgba(255, 151, 151, 0.848);
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Your cart page</h1>
+</body>
+
+<script>
+    async function getCartItemFromStorage() {
+        try {
+            const cartItemIds = JSON.parse(localStorage.getItem("cart-items")) || [];
+            if (cartItemIds.length == 0) {
+                const noCartTtem = document.createElement("div");
+                noCartTtem.className = "no-cart-item";
+                noCartTtem.innerHTML = `
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-cart-illustration-svg-download-png-6024626.png"
+                alt="">
+                <p>No item in cart </p>
+                <button onclick="navigateToHome()">Start shopping</button>
+                `
+                document.body.innerHTML = "";
+                document.body.appendChild(noCartTtem);
+            } else {
+                const gridLayout = document.createElement("div")
+                gridLayout.className = "product-and-checkout";
+
+                const productsDiv = document.createElement("div");
+                productsDiv.className = "products";
+                const cartItemIds = JSON.parse(localStorage.getItem("cart-items")) || [];
+                const products = await fetchData();
+                const selectedProducts = products.filter(p => cartItemIds.find((id) => id.id == p.id));
+
+                selectedProducts.forEach(p => {
+                    const product = cartItemIds.find((id) => id.id == p.id);
+
+                    productsDiv.innerHTML += `
+                            <div class="product-wrapper" data-product-id = ${product.id}>
+                                <button class="remove-item">
+                                    <span>X</span>
+                                </button>
+                                <div class="top">
+                                    <div class="review">
+                                        <span>⭐️</span>
+                                        <span class="rating-value">${p.rating.rate}</span>
+                                    </div>
+                                    <img src=${p.image} alt="">
+                                </div>
+                                <div class="right">
+                                    <div class="header">
+                                        <p class="category">
+                                            ${p.category}
+                                        </p>
+                                        <p class="quantity">
+                                            Qyt.
+                                            <span>
+                                                ${product.quantity || 0}
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <hr />
+                                    <div class="bottom">
+                                        <p class="title">${p.title}</p>
+                                        <p class="description">${p.description}</p>
+                                        <div class="price-wrapper">
+                                            <p class="actual-price">
+                                                <span>Rs.</span>
+                                                <span class="actual-amt">${p.price}</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>  
+                    `
+                })
+                gridLayout.appendChild(productsDiv);
+
+                const checkOutDiv = document.createElement("div");
+                checkOutDiv.className = "checkout-wrapper";
+
+                const totalQuantity = selectedProducts.length;
+                const totalItems = cartItemIds.reduce((sum, id) => sum + id.quantity, 0);
+                let totalPrice = selectedProducts.reduce((sum, product) => {
+                    const quantity = cartItemIds.find((id) => id.id == product.id)?.quantity;
+                    return sum + (product.price * (quantity || 0))
+                }, 0);
+                totalPrice = totalPrice?.toFixed(2) || 0;
+
+
+                checkOutDiv.innerHTML = `
+                    <h1>Order summary</h1>
+                    <div class="table">
+                        <div class="total-items">
+                            <span>Total Items</span>
+                            <span>${totalQuantity}</span>
+                        </div>
+                        <div class="total-price">
+                            <span>Total price</span>
+                            <span>Rs. ${totalPrice}</span>
+                            </div>
+                        <div class="total-quantity">
+                            <span>Total Quantity</span>
+                            <span>${totalItems}</span>
+                        </div>
+                        <div class="discount">
+                            <span>Discount</span>
+                            <span>-</span>
+                        </div>
+                    </div>
+                    <div class="action">
+                        <button class="checkout-btn">
+                            Checkout
+                        </button>
+                    </div>
+                `
+                gridLayout.appendChild(checkOutDiv);
+                
+                document.body.innerHTML = ""
+                document.body.appendChild(gridLayout);
+
+                createSubscriber();
+            }
+        } catch (error) {
+            console.log(error)
+        }
+
+    }
+
+    getCartItemFromStorage()
+
+    function navigateToHome() {
+        window.location.href = "http://127.0.0.1:5501/javascript/practice/qspider-js/practice10.html"
+    }
+
+    async function fetchData() {
+        try {
+            let products = JSON.parse(localStorage.getItem("products"));
+            if (!products) {
+                const res = await fetch("https://fakestoreapi.com/products");
+                products = await res.json();
+
+                if (!Array.isArray(products)) {
+                    throw new Error("Data not found")
+                }
+            }
+            console.log(products[0])
+            localStorage.setItem("products", JSON.stringify(products));
+            return products;
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    function createSubscriber() {
+        document.querySelectorAll(".remove-item").forEach(btn => {
+            console.log(btn)
+            btn.addEventListener('click', removeItemFromCart)
+        })
+    }
+    function removeItemFromCart(event) {
+        if (!event.target) return;
+        const productWrapper = event.target.closest(".product-wrapper");
+        const productId = productWrapper.dataset.productId;
+        if (!productId) return;
+        const cartItemIds = JSON.parse(localStorage.getItem("cart-items")) || [];
+        let newProductIds = [];
+        for (const id of cartItemIds) {
+            if (id.id != productId) {
+                newProductIds = [...newProductIds, { "id": id.id, quantity: id.quantity }];
+            }
+        }
+        localStorage.removeItem("cart-items")
+        localStorage.setItem("cart-items", JSON.stringify(newProductIds));
+        getCartItemFromStorage();
+    }
+
+</script>
+
+</html>

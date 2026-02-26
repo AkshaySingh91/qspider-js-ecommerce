@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=practice10-product, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    * {
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+        height: 100vh;
+    }
+
+    main {
+        padding: 20px 10px;
+        height: 100%;
+    }
+
+    .product-wrapper {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        background-color: #eeeeee;
+        gap: 20px;
+        min-height: 90%;
+    }
+
+    .left {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #eeeeee;
+        background: linear-gradient(rgb(194, 234, 249), rgb(234, 249, 254));
+        padding: 20px 10px;
+    }
+
+    .left img {
+        width: 200px;
+        height: 200px;
+    }
+
+    .left .review {
+        position: absolute;
+        top: 0;
+        right: 0;
+        margin: 5px 10px;
+        padding: 5px 10px;
+        border: 1px solid orange;
+        box-shadow: 2px 2px 2px rgba(188, 184, 184, 0.649);
+        background-color: rgba(0, 0, 0, 0.332);
+        border-radius: 20px;
+    }
+
+    .header {
+        padding: 0 10px;
+    }
+
+    .bottom {
+        padding: 0 20px;
+    }
+
+    .actions {
+        padding: 0 20px;
+    }
+
+    .actions button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 10px;
+        background-color: rgb(255, 203, 107);
+        box-shadow: 2px 2px 2px rgba(169, 168, 168, 0.473);
+        cursor: pointer;
+        font-size: 17px;
+        font-weight: 550;
+    }
+
+    .cart {
+        position: relative;
+        padding: 0 10px;
+        color: rgb(60, 58, 58);
+        font-weight: bold;
+    }
+
+    .category {
+        background-color: rgb(194, 234, 249);
+        padding: 10px 15px;
+        display: inline-block;
+        border-radius: 10px;
+        box-shadow: 2px 2px 2px rgba(204, 198, 198, 0.588);
+    }
+
+    .title {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .description {
+        font-size: 16px;
+        font-weight: 550;
+    }
+</style>
+
+<body>
+    <main>
+    </main>
+</body>
+<script>
+    async function fetchData() {
+        try {
+            let products = JSON.parse(localStorage.getItem("products"));
+            if (!products) {
+                const res = await fetch("https://fakestoreapi.com/products");
+                products = await res.json();
+
+                if (!Array.isArray(products)) {
+                    throw new Error("Data not found")
+                }
+            }
+            console.log(products[0])
+            localStorage.setItem("products", JSON.stringify(products));
+            return products;
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    async function createCard() {
+        try {
+            const productId = new URLSearchParams(window.location.search).get("id");
+            if (!productId) {
+                throw new Error("Invalid id");
+            }
+            const products = await fetchData();
+            const product = products.find((p) => p.id == productId);
+            console.log("product", product)
+            const productWrapper = document.createElement("div");
+
+            productWrapper.className = "product-wrapper";
+            productWrapper.innerHTML = `
+            <div class="left">
+                <div class="review">
+                    <span>⭐️</span>
+                    <span class="rating-value">${product.rating.rate}</span>
+                </div>
+                <img src=${product.image} alt="">
+            </div>
+            <div class="right">
+                <div class="header">
+                    <p class="category">
+                        ${product.category}
+                    </p>
+                </div>
+                <div class="bottom">
+                    <p class="title">${product.title}</p>
+                    <p class="description">${product.description}</p>
+                    <div class="price-wrapper">
+                        <p class="actual-price">
+                            <span>Rs.</span>
+                            <span class="actual-amt">${product.price}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="cart-btn">Add to cart</button>
+                </div>
+            </div>
+                `
+
+            document.body.querySelector("main").appendChild(productWrapper);
+
+        } catch (error) {
+            console.log(error)
+        }
+    }
+    createCard();
+</script>
+
+</html>
